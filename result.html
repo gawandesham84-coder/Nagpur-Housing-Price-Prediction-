@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Prediction Result</h1>
+        </div>
+
+        <div class="result-card {% if error %}error{% endif %}">
+            {% if error %}
+            <div class="error-message">
+                <h2>❌ Prediction Failed</h2>
+                <p>{{ prediction_text }}</p>
+            </div>
+            {% else %}
+            <div class="prediction-result">
+                <h2>Estimated Property Value</h2>
+                <div class="price">{{ prediction_text }}</div>
+                <p class="disclaimer">This is an estimate based on the provided features</p>
+            </div>
+
+            <div class="features-used">
+                <h3>📊 Input Features:</h3>
+                <div class="features-grid">
+                    <div class="feature-item">
+                        <span class="feature-label">Square Footage:</span>
+                        <span class="feature-value">{{ features.square_footage }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Bedrooms:</span>
+                        <span class="feature-value">{{ features.bedrooms }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Bathrooms:</span>
+                        <span class="feature-value">{{ features.bathrooms }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Year Built:</span>
+                        <span class="feature-value">{{ features.year_built }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Lot Size:</span>
+                        <span class="feature-value">{{ features.lot_size }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Garage:</span>
+                        <span class="feature-value">{{ features.garage }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Stories:</span>
+                        <span class="feature-value">{{ features.stories }}</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-label">Location Score:</span>
+                        <span class="feature-value">{{ features.location_score }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="action-buttons">
+                <a href="/" class="back-btn">← Make Another Prediction</a>
+                <button onclick="window.print()" class="print-btn">🖨️ Print Result</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

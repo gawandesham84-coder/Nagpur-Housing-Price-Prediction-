@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Globe House Price Prediction</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+      color: #333;
+      background: linear-gradient(135deg, #e6f0ff, #f0f7ff, #e6f0ff);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      margin-bottom: 30px;
+    }
+    
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+    }
+    
+    .logo-icon {
+      margin-right: 10px;
+      font-size: 32px;
+    }
+    
+    nav a {
+      color: #475569;
+      text-decoration: none;
+      margin-left: 25px;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    
+    nav a:hover {
+      color: #3b82f6;
+    }
+    
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .hero h1 {
+      font-size: 42px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 15px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .hero p {
+      font-size: 18px;
+      color: #475569;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    
+    .content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-bottom: 50px;
+    }
+    
+    @media (max-width: 900px) {
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .cityscape-container {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+      height: 500px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    #cityscape {
+      width: 100%;
+      height: 100%;
+      border-radius: 15px;
+    }
+    
+    .form-container {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 30px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+    }
+    
+    .form-title {
+      font-size: 24px;
+      color: #1e3a8a;
+      margin-bottom: 25px;
+      text-align: center;
+      font-weight: 600;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      color: #475569;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.6);
+      color: #1e293b;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+      background: rgba(255, 255, 255, 0.8);
+    }
+    
+    .full-width {
+      grid-column: 1 / -1;
+    }
+    
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #3b82f6, #1e40af);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 10px;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+    }
+    
+    .result {
+      margin-top: 25px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 15px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    
+    .result h3 {
+      color: #1e3a8a;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    
+    .price {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1e40af;
+      margin: 10px 0;
+    }
+    
+    .spinner {
+      border: 4px solid rgba(59, 130, 246, 0.3);
+      border-radius: 50%;
+      border-top: 4px solid #3b82f6;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      display: none;
+      margin: 0 auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    footer {
+      text-align: center;
+      padding: 30px 0;
+      color: #64748b;
+      font-size: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.4);
+      margin-top: 40px;
+    }
+    
+    /* 3D Building styles */
+    .building {
+      position: absolute;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+      transform-style: preserve-3d;
+      transform: rotateX(60deg) rotateZ(45deg);
+      transition: all 0.3s ease;
+    }
+    
+    .building:hover {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
+    }
+    
+    .building-window {
+      position: absolute;
+      background: rgba(59, 130, 246, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    
+    .chart-container {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 8px;
+      padding: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transform: translate(-50%, -100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 20;
+    }
+    
+    .building:hover .chart-container {
+      opacity: 1;
+    }
+    
+    .chart-bar {
+      flex: 1;
+      background: linear-gradient(to top, #3b82f6, #1e40af);
+      margin: 0 2px;
+      border-radius: 2px 2px 0 0;
+      transform-origin: bottom;
+      animation: grow 1.5s ease-out;
+    }
+    
+    @keyframes grow {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+    
+    /* Background cityscape */
+    .background-cityscape {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+    
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background cityscape -->
+  <div class="background-cityscape" id="background-cityscape"></div>
+  
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="logo-icon">🏙️</span>
+        <span>NagpurHomePredict</span>
+      </div>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#predict">Predict</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>NAGPUR House Price Predictions</h1>
+      <p>Explore house prices around the NAGPUR and get accurate predictions for your property</p>
+    </section>
+
+    <section class="content">
+      <div class="cityscape-container">
+        <div id="cityscape"></div>
+        <!-- 3D buildings and charts will be added here by JavaScript -->
+      </div>
+
+      <div class="form-container">
+        <h2 class="form-title">Predict Your House Price</h2>
+        <form id="prediction-form">
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="location">Location</label>
+              <select id="location" name="location" required>
+                <option value="" disabled selected>Select Location in Nagpur</option>
+                <option value="Abhyankar Nagar">Abhyankar Nagar</option>
+                <option value="Ajni Medical Colony">Ajni Medical Colony</option>
+                <option value="Amar Nagar">Amar Nagar</option>
+                <option value="Ambazari">Ambazari</option>
+                <option value="Bajaj nagar">Bajaj nagar</option>
+                <option value="Besa">Besa</option>
+                <option value="Dharampeth">Dharampeth</option>
+                <option value="Gandhibagh">Gandhibagh</option>
+                <option value="Hingna">Hingna</option>
+                <option value="Jaitala">Jaitala</option>
+                <option value="Kamptee">Kamptee</option>
+                <option value="Katol">Katol</option>
+                <option value="Manish Nagar">Manish Nagar</option>
+                <option value="Pratap Nagar">Pratap Nagar</option>
+                <option value="Ramdaspeth">Ramdaspeth</option>
+                <option value="Rameshwari">Rameshwari</option>
+                <option value="Sadar">Sadar</option>
+                <option value="Sitabuldi">Sitabuldi</option>
+                <option value="Trimurti Nagar">Trimurti Nagar</option>
+                <option value="Vayusena Nagar">Vayusena Nagar</option>
+                <option value="Wardha Road">Wardha Road</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="house_type">House Type</label>
+              <select id="house_type" name="house_type" required>
+                <option value="" disabled selected>Select Type</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Independent Floor">Independent Floor</option>
+                <option value="Independent House">Independent House</option>
+                <option value="Penthouse">Penthouse</option>
+                <option value="Studio Apartment">Studio Apartment</option>
+                <option value="Villa">Villa</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="new_resale">Property Condition</label>
+              <select id="new_resale" name="new_resale" required>
+                <option value="" disabled selected>Select Condition</option>
+                <option value="New">New Property</option>
+                <option value="Resale">Resale</option>
+                <option value="Old">Old Property</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="area">Area (sqft)</label>
+              <input type="number" id="area" name="area" placeholder="Enter area" required>
+            </div>
+
+            <div class="form-group">
+              <label for="value_per_sqft">Value per Sqft (₹)</label>
+              <input type="number" id="value_per_sqft" name="value_per_sqft" placeholder="Enter value" required>
+            </div>
+
+            <div class="form-group">
+              <label for="total_rooms">Total Rooms</label>
+              <input type="number" id="total_rooms" name="total_rooms" placeholder="Enter rooms" required>
+            </div>
+
+            <div class="form-group">
+              <label for="total_beds">Total Beds</label>
+              <input type="number" id="total_beds" name="total_beds" placeholder="Enter beds" required>
+            </div>
+
+            <div class="form-group">
+              <label for="age">Property Age (Years)</label>
+              <input type="number" id="age" name="age" placeholder="Enter age" required>
+            </div>
+
+            <div class="form-group">
+              <label for="bathrooms">Bathrooms</label>
+              <input type="number" id="bathrooms" name="bathrooms" placeholder="Enter bathrooms" required>
+            </div>
+          </div>
+
+          <button type="submit" id="predict-btn">
+            <span id="btn-text">Predict Price</span>
+            <div class="spinner" id="spinner"></div>
+          </button>
+        </form>
+
+        <div id="result" class="result hidden">
+          <h3>Predicted Price</h3>
+          <div class="price" id="prediction-text">₹0</div>
+          <p>Based on current market trends</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2025 CityHomePredict | Built with ❤️</p>
+      <p></p>
+    </footer>
+  </div>
+
+  <script>
+    // Initialize Three.js scene for the cityscape
+    let scene, camera, renderer;
+    
+    function initCityscape() {
+      // Scene setup
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xe6f0ff);
+      
+      const container = document.getElementById('cityscape');
+      camera = new THREE.PerspectiveCamera(75, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.offsetWidth, container.offsetHeight);
+      container.appendChild(renderer.domElement);
+      
+      // Add ambient light
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambientLight);
+      
+      // Add directional light for cinematic effect
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      directionalLight.position.set(10, 10, 5);
+      scene.add(directionalLight);
+      
+      // Create semi-transparent 3D buildings
+      createBuildings();
+      
+      // Position camera for isometric view
+      camera.position.set(10, 10, 10);
+      camera.lookAt(0, 0, 0);
+      
+      // Add OrbitControls for interactive viewing
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      
+      // Animation loop
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      
+      animate();
+      
+      // Handle window resize
+      window.addEventListener('resize', () => {
+        const container = document.getElementById('cityscape');
+        camera.aspect = container.offsetWidth / container.offsetHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.offsetWidth, container.offsetHeight);
+      });
+    }
+    
+    // Create semi-transparent 3D buildings
+    function createBuildings() {
+      const buildingData = [
+        { x: -5, z: -5, width: 2, depth: 2, height: 4, color: 0x3b82f6, opacity: 0.7 },
+        { x: -2, z: -4, width: 1.5, depth: 1.5, height: 6, color: 0x1e40af, opacity: 0.6 },
+        { x: 1, z: -5, width: 2.5, depth: 2, height: 3, color: 0x60a5fa, opacity: 0.8 },
+        { x: 4, z: -4, width: 1.8, depth: 1.8, height: 5, color: 0x3b82f6, opacity: 0.7 },
+        { x: -4, z: 0, width: 2.2, depth: 2.2, height: 4.5, color: 0x1e40af, opacity: 0.6 },
+        { x: -1, z: 1, width: 1.7, depth: 1.7, height: 3.5, color: 0x60a5fa, opacity: 0.8 },
+        { x: 2, z: 0, width: 2.3, depth: 2.3, height: 5.5, color: 0x3b82f6, opacity: 0.7 },
+        { x: 5, z: 2, width: 1.9, depth: 1.9, height: 4, color: 0x1e40af, opacity: 0.6 },
+        { x: -3, z: 4, width: 2.1, depth: 2.1, height: 3.8, color: 0x60a5fa, opacity: 0.8 },
+        { x: 0, z: 5, width: 1.6, depth: 1.6, height: 4.2, color: 0x3b82f6, opacity: 0.7 },
+        { x: 3, z: 4, width: 2.4, depth: 2.4, height: 5.8, color: 0x1e40af, opacity: 0.6 },
+      ];
+      
+      buildingData.forEach(data => {
+        const geometry = new THREE.BoxGeometry(data.width, data.height, data.depth);
+        const material = new THREE.MeshPhongMaterial({ 
+          color: data.color,
+          transparent: true,
+          opacity: data.opacity
+        });
+        const building = new THREE.Mesh(geometry, material);
+        building.position.set(data.x, data.height/2, data.z);
+        scene.add(building);
+        
+        // Add windows to buildings
+        addWindows(building, data.width, data.height, data.depth);
+      });
+    }
+    
+    // Add windows to buildings
+    function addWindows(building, width, height, depth) {
+      const windowGeometry = new THREE.PlaneGeometry(0.2, 0.3);
+      const windowMaterial = new THREE.MeshBasicMaterial({ 
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.8
+      });
+      
+      // Add windows to front face
+      for (let i = 0; i < Math.floor(height/1.5); i++) {
+        for (let j = 0; j < Math.floor(width/0.8); j++) {
+          const window = new THREE.Mesh(windowGeometry, windowMaterial);
+          window.position.set(
+            -width/2 + (j+1) * (width/(Math.floor(width/0.8)+1)),
+            -height/2 + (i+1) * (height/(Math.floor(height/1.5)+1)),
+            depth/2 + 0.01
+          );
+          building.add(window);
+        }
+      }
+      
+      // Add windows to side face
+      for (let i = 0; i < Math.floor(height/1.5); i++) {
+        for (let j = 0; j < Math.floor(depth/0.8); j++) {
+          const window = new THREE.Mesh(windowGeometry, windowMaterial);
+          window.rotation.y = Math.PI/2;
+          window.position.set(
+            width/2 + 0.01,
+            -height/2 + (i+1) * (height/(Math.floor(height/1.5)+1)),
+            -depth/2 + (j+1) * (depth/(Math.floor(depth/0.8)+1))
+          );
+          building.add(window);
+        }
+      }
+    }
+    
+    // Create background cityscape
+    function createBackgroundCityscape() {
+      const container = document.getElementById('background-cityscape');
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      
+      // Create CSS-based 3D buildings for the background
+      for (let i = 0; i < 20; i++) {
+        const building = document.createElement('div');
+        building.className = 'building';
+        
+        // Random building properties
+        const buildingWidth = Math.random() * 60 + 30;
+        const buildingHeight = Math.random() * 200 + 100;
+        const left = Math.random() * width;
+        const opacity = Math.random() * 0.4 + 0.3;
+        
+        building.style.width = `${buildingWidth}px`;
+        building.style.height = `${buildingHeight}px`;
+        building.style.left = `${left}px`;
+        building.style.opacity = opacity;
+        
+        // Add windows to the building
+        const windowRows = Math.floor(buildingHeight / 40);
+        const windowCols = Math.floor(buildingWidth / 20);
+        
+        for (let row = 0; row < windowRows; row++) {
+          for (let col = 0; col < windowCols; col++) {
+            const window = document.createElement('div');
+            window.className = 'building-window';
+            window.style.width = '10px';
+            window.style.height = '15px';
+            window.style.left = `${10 + col * 20}px`;
+            window.style.top = `${10 + row * 40}px`;
+            building.appendChild(window);
+          }
+        }
+        
+        // Add chart container that appears on hover
+        const chartContainer = document.createElement('div');
+        chartContainer.className = 'chart-container';
+        chartContainer.style.left = '50%';
+        chartContainer.style.bottom = `${buildingHeight + 10}px`;
+        
+        // Create a simple bar chart
+        const chart = document.createElement('div');
+        chart.style.display = 'flex';
+        chart.style.alignItems = 'flex-end';
+        chart.style.height = '60px';
+        chart.style.width = '80px';
+        
+        // Add bars to the chart
+        for (let j = 0; j < 5; j++) {
+          const bar = document.createElement('div');
+          bar.className = 'chart-bar';
+          bar.style.height = `${Math.random() * 40 + 20}px`;
+          chart.appendChild(bar);
+        }
+        
+        chartContainer.appendChild(chart);
+        building.appendChild(chartContainer);
+        
+        container.appendChild(building);
+      }
+    }
+    
+    // Initialize the cityscape when the page loads
+    window.addEventListener('load', () => {
+      initCityscape();
+      createBackgroundCityscape();
+      
+      // Form submission handler
+      document.getElementById('prediction-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const form = e.target;
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+        
+        // Show loading spinner
+        document.getElementById('spinner').style.display = 'block';
+        document.getElementById('btn-text').textContent = 'Predicting...';
+        document.getElementById('predict-btn').disabled = true;
+        
+        // Hide previous result
+        document.getElementById('result').classList.add('hidden');
+        
+        try {
+          // Simulate API call delay
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          
+          // For demo purposes, we'll generate a calculated price
+          const basePrice = {
+            "Abhyankar Nagar": 8500000, "Ajni Medical Colony": 6200000, "Amar Nagar": 5800000,
+            "Ambazari": 7200000, "Bajaj nagar": 6800000, "Besa": 5900000, "Dharampeth": 9200000,
+            "Gandhibagh": 6500000, "Hingna": 5500000, "Jaitala": 6000000, "Kamptee": 5200000,
+            "Katol": 5100000, "Manish Nagar": 7500000, "Pratap Nagar": 8800000, "Ramdaspeth": 9500000,
+            "Rameshwari": 7800000, "Sadar": 9000000, "Sitabuldi": 9800000, "Trimurti Nagar": 8200000,
+            "Vayusena Nagar": 7600000, "Wardha Road": 7100000
+          };
+          
+          const houseTypeMultiplier = {
+            "Apartment": 1.0,
+            "Independent Floor": 1.2,
+            "Independent House": 1.5,
+            "Penthouse": 2.0,
+            "Studio Apartment": 0.8,
+            "Villa": 2.5
+          };
+          
+          const conditionMultiplier = {
+            "New": 1.2,
+            "Resale": 1.0,
+            "Old": 0.8
+          };
+          
+          const location = data.location;
+          const area = parseInt(data.area);
+          const valuePerSqft = parseInt(data.value_per_sqft);
+          const totalRooms = parseInt(data.total_rooms);
+          const totalBeds = parseInt(data.total_beds);
+          const age = parseInt(data.age);
+          const bathrooms = parseInt(data.bathrooms);
+          const houseType = data.house_type;
+          const condition = data.new_resale;
+          
+          const base = basePrice[location] || 5000000;
+          const price = Math.round(
+            (base + (area * valuePerSqft) + (totalRooms * 500000) + (totalBeds * 250000) - (age * 50000) + (bathrooms * 300000)) * 
+            houseTypeMultiplier[houseType] * 
+            conditionMultiplier[condition]
+          );
+          
+          // Format the price with commas
+          const formattedPrice = price.toLocaleString('en-IN');
+          
+          // Display the result
+          document.getElementById('prediction-text').textContent = `₹${formattedPrice}`;
+          document.getElementById('result').classList.remove('hidden');
+          
+        } catch (error) {
+          console.error('Error:', error);
+          document.getElementById('prediction-text').textContent = 'Error predicting price. Please try again.';
+          document.getElementById('result').classList.remove('hidden');
+        } finally {
+          // Hide loading spinner
+          document.getElementById('spinner').style.display = 'none';
+          document.getElementById('btn-text').textContent = 'Predict Price';
+          document.getElementById('predict-btn').disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
